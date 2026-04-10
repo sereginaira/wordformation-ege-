@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Word Forge EGE: Word Formation Game (B2)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none; /* better for tap on mobile, but text select disabled only on buttons */
+    }
+
+    body {
+      background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* main game card */
+    .game-container {
+      max-width: 750px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 56px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      overflow: hidden;
+      backdrop-filter: blur(2px);
+      transition: all 0.2s;
+    }
+
+    /* header */
+    .game-header {
+      background: #2c3e4e;
+      padding: 20px 28px;
+      color: white;
+      text-align: center;
+      border-bottom: 3px solid #f7b32b;
+    }
+
+    .game-header h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      letter-spacing: -0.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .game-header h1 span {
+      background: #f7b32b;
+      font-size: 1.5rem;
+      padding: 4px 12px;
+      border-radius: 60px;
+      color: #1e2f3a;
+    }
+
+    .sub {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* score area */
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: #eef2f5;
+      padding: 12px 28px;
+      font-weight: 700;
+      border-bottom: 1px solid #ccd7e0;
+    }
+
+    .score-box, .q-counter {
+      background: #ffffffcc;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-size: 1.2rem;
+      color: #1e4663;
+      backdrop-filter: blur(2px);
+      box-shadow: inset 0 1px 2px #0001, 0 2px 3px #0001;
+    }
+
+    .score-box span, .q-counter span {
+      font-weight: 800;
+      color: #f08c2e;
+      font-size: 1.5rem;
+      margin-left: 8px;
+    }
+
+    /* challenge card */
+    .question-card {
+      padding: 30px 28px 20px;
+      background: #fffef7;
+    }
+
+    .base-word {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .base-label {
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      color: #6c8da3;
+      font-weight: 600;
+    }
+
+    .base-word-value {
+      font-size: 3.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1f4e6e, #2b6c8f);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.05);
+      letter-spacing: -0.5px;
+      word-break: break-word;
+    }
+
+    .target-desc {
+      background: #f0f4f9;
+      border-radius: 60px;
+      padding: 12px 20px;
+      margin: 20px 0 25px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #1e4663;
+      border-left: 5px solid #f7b32b;
+    }
+
+    .target-desc i {
+      font-weight: normal;
+      color: #d97706;
+      font-style: normal;
+      background: #fff0db;
+      padding: 4px 12px;
+      border-radius: 40px;
+    }
+
+    .options-area {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 20px 0 25px;
+    }
+
+    .opt-btn {
+      background: #ffffff;
+      border: 2px solid #cfdfed;
+      border-radius: 60px;
+      padding: 14px 20px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1f3e54;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.02);
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: #eef3fc;
+      border-color: #f7b32b;
+      transform: scale(0.99);
+    }
+
+    .opt-letter {
+      background: #dfe8f0;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 60px;
+      font-weight: 800;
+      color: #2c3e4e;
+    }
+
+    .opt-btn.correct-feedback {
+      background: #c8e6d9;
+      border-color: #2b7a4b;
+      color: #145c32;
+    }
+
+    .opt-btn.wrong-feedback {
+      background: #ffe0db;
+      border-color: #c7362b;
+      color: #a1231a;
+    }
+
+    .feedback-message {
+      background: #f8f3e8;
+      padding: 14px 20px;
+      border-radius: 30px;
+      text-align: center;
+      font-weight: 500;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .next-btn {
+      background: #f7b32b;
+      border: none;
+      padding: 14px 25px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: 60px;
+      width: 100%;
+      color: #2c3e4e;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 10px;
+      box-shadow: 0 4px 0 #b4621a;
+      transform: translateY(-2px);
+    }
+
+    .next-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #b4621a;
+    }
+
+    .next-btn:disabled {
+      opacity: 0.5;
+      transform: none;
+      cursor: default;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      padding: 16px;
+      color: #7c8f9c;
+      background: #eef2f5;
+      border-top: 1px solid #d4e0e8;
+    }
+
+    @media (max-width: 550px) {
+      .base-word-value {
+        font-size: 2.4rem;
+      }
+      .target-desc {
+        font-size: 1rem;
+      }
+      .opt-btn {
+        padding: 10px 14px;
+        font-size: 0.9rem;
+      }
+      .game-header h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-container">
+  <div class="game-header">
+    <h1>🎓 WORD FORGE <span>EGE B2</span></h1>
+    <div class="sub">📖 словообразование • word families • тренировка</div>
+  </div>
+  <div class="stats">
+    <div class="score-box">🏆 СЧЁТ: <span id="scoreValue">0</span></div>
+    <div class="q-counter">📋 ВОПРОСОВ: <span id="qNumber">0</span></div>
+  </div>
+  <div class="question-card" id="gameArea">
+    <div class="base-word">
+      <div class="base-label">ОСНОВА / КОРЕНЬ</div>
+      <div class="base-word-value" id="baseWordDisplay">perfect</div>
+    </div>
+    <div class="target-desc" id="targetDesc">
+      🔍 <i>adjective (opposite)</i> → прилагательное с противоположным значением
+    </div>
+    <div class="options-area" id="optionsContainer"></div>
+    <div class="feedback-message" id="feedbackMsg">✨ Выбери правильную форму слова</div>
+    <button class="next-btn" id="nextBtn">➡️ СЛЕДУЮЩЕЕ ЗАДАНИЕ</button>
+  </div>
+  <footer>
+    🧠 Word formation for ЕГЭ / ОГЭ (уровень B2) • transform the word based on the target
+  </footer>
+</div>
+
+<script>
+  // ------------------------------
+  //  WORD BANK (based on PDF: OGE/EGE B2 word formation)
+  //  Each entry: base word, target description, correct answer, distractors
+  //  We generate ~100 rich challenges covering verbs, nouns, persons, adjectives, opposites
+  // ------------------------------
+  
+  const challenges = [];
+
+  // Helper to add challenge
+  function add(base, targetDesc, correct, distractorsArray) {
+    challenges.push({
+      base: base,
+      targetDesc: targetDesc,
+      correct: correct.toLowerCase(),
+      options: shuffleArray([correct, ...distractorsArray].map(s => s.toLowerCase()))
+    });
+  }
+
+  // ----- 1. from PDF: perfect family -----
+  add("perfect", "прилагательное с противоположным значением (opposite adjective)", "imperfect", ["perfect", "perfection", "perfectionist"]);
+  add("perfect", "существительное (abstract noun)", "perfection", ["perfect", "imperfect", "perfectionist"]);
+  add("perfect", "человек, который стремится к идеалу (person)", "perfectionist", ["perfection", "perfect", "imperfect"]);
+
+  // perform
+  add("perform", "существительное (действие / результат)", "performance", ["performer", "performing", "performed"]);
+  add("perform", "лицо, исполняющее роль (person)", "performer", ["performance", "performative", "performing"]);
+
+  // permit
+  add("permit", "существительное (разрешение)", "permission", ["permit", "permissible", "permissiveness"]);
+  add("permit", "прилагательное (допустимый) + opposite", "impermissible", ["permissible", "permission", "permitting"]);
+
+  // persist
+  add("persist", "существительное (упорство)", "persistence", ["persistent", "persisting", "persist"]);
+  add("persist", "прилагательное (настойчивый)", "persistent", ["persistence", "persistently", "persisting"]);
+
+  // person / personal
+  add("person", "прилагательное (личный) + opposite", "impersonal", ["personal", "personality", "personify"]);
+  add("person", "существительное (характер, индивидуальность)", "personality", ["personal", "person", "personification"]);
+
+  // persuade
+  add("persuade", "существительное (убеждение)", "persuasion", ["persuasive", "persuaded", "persuading"]);
+  add("persuade", "прилагательное (убедительный)", "persuasive", ["persuasion", "persuaded", "persuasible"]);
+
+  // pessimism
+  add("pessimism", "человек-пессимист (person)", "pessimist", ["pessimistic", "pessimism", "optimist"]);
+  add("pessimism", "прилагательное (пессимистичный)", "pessimistic", ["pessimist", "pessimism", "pessimistical"]);
+
+  // photograph
+  add("photograph", "искусство / занятие (noun)", "photography", ["photographer", "photographic", "photograph"]);
+  add("photograph", "человек, который снимает", "photographer", ["photography", "photographic", "photo"]);
+
+  // physics
+  add("physics", "учёный (physicist) — обрати внимание!", "physicist", ["physician", "physical", "physics"]);
+  add("physics", "прилагательное (физический)", "physical", ["physicist", "physics", "physically"]);
+
+  // play
+  add("play", "существительное (игровая пьеса / игра)", "play", ["player", "playful", "playable"]);
+  add("play", "прилагательное (игривый)", "playful", ["play", "player", "played"]);
+
+  // please
+  add("please", "существительное (удовольствие)", "pleasure", ["pleasant", "pleasing", "pleased"]);
+  add("please", "прилагательное (приятный) + opposite", "unpleasant", ["pleasant", "pleasure", "pleasing"]);
+
+  // poison
+  add("poison", "прилагательное (ядовитый)", "poisonous", ["poison", "poisoned", "poisoning"]);
+
+  // pollute
+  add("pollute", "существительное (загрязнение)", "pollution", ["pollutant", "polluted", "polluting"]);
+  add("pollute", "вещество-загрязнитель (noun)", "pollutant", ["pollution", "polluted", "polluter"]);
+
+  // popular
+  add("popular", "существительное (популярность)", "popularity", ["unpopular", "popularise", "populated"]);
+  add("popular", "прилагательное с противоположным значением", "unpopular", ["popular", "popularity", "populace"]);
+
+  // possess
+  add("possess", "существительное (владение)", "possession", ["possessor", "possessive", "possessed"]);
+  add("possess", "прилагательное (собственнический)", "possessive", ["possession", "possessor", "possessed"]);
+
+  // power
+  add("power", "прилагательное (могущественный)", "powerful", ["powerless", "power", "powered"]);
+  add("power", "прилагательное (бессильный) opposite", "powerless", ["powerful", "power", "powering"]);
+
+  // predict
+  add("predict", "существительное (предсказание)", "prediction", ["predictable", "unpredictable", "predictor"]);
+  add("predict", "прилагательное (предсказуемый) + opposite", "unpredictable", ["predictable", "prediction", "predictive"]);
+
+  // prefer
+  add("prefer", "существительное (предпочтение)", "preference", ["preferable", "preferential", "preferred"]);
+  add("prefer", "прилагательное (более желательный)", "preferable", ["preference", "preferential", "preferred"]);
+
+  // prepare
+  add("prepare", "существительное (подготовка)", "preparation", ["prepared", "unprepared", "preparatory"]);
+  add("prepare", "прилагательное (готовый) + opposite", "unprepared", ["prepared", "preparing", "preparation"]);
+
+  // prevent
+  add("prevent", "существительное (предотвращение)", "prevention", ["preventive", "preventable", "prevented"]);
+  add("prevent", "прилагательное (предотвратимый)", "preventable", ["prevention", "preventive", "prevent"]);
+
+  // pride
+  add("pride", "прилагательное (гордый)", "proud", ["prideful", "priceless", "proudly"]);
+
+  // private
+  add("private", "существительное (конфиденциальность)", "privacy", ["privatisation", "private", "privatised"]);
+
+  // produce
+  add("produce", "существительное (продукт / изделие)", "product", ["production", "producer", "productive"]);
+  add("produce", "человек / компания-производитель", "producer", ["product", "production", "productive"]);
+
+  // protect
+  add("protect", "существительное (защита)", "protection", ["protector", "protective", "protecting"]);
+  add("protect", "прилагательное (защитный)", "protective", ["protection", "protector", "protected"]);
+
+  // prove
+  add("prove", "существительное (доказательство)", "proof", ["proven", "proving", "provable"]);
+
+  // publish
+  add("publish", "существительное (публикация)", "publication", ["publisher", "public", "publicity"]);
+  add("publish", "лицо, издающее книги", "publisher", ["publication", "public", "published"]);
+
+  // punish
+  add("punish", "существительное (наказание)", "punishment", ["punisher", "punishable", "punishing"]);
+
+  // qualify
+  add("qualify", "существительное (квалификация)", "qualification", ["qualified", "unqualified", "qualifier"]);
+  add("qualify", "прилагательное (квалифицированный) + opposite", "unqualified", ["qualified", "qualifying", "qualification"]);
+
+  // react
+  add("react", "существительное (реакция)", "reaction", ["reactor", "reactive", "reacting"]);
+  add("react", "прилагательное (реактивный / реагирующий)", "reactive", ["reaction", "reactor", "reacted"]);
+
+  // realise
+  add("realise", "существительное (осознание / реализация)", "realisation", ["reality", "realistic", "real"]);
+  add("realise", "прилагательное (реалистичный) + opposite", "unrealistic", ["realistic", "real", "reality"]);
+
+  // reason
+  add("reason", "прилагательное (разумный) + opposite", "unreasonable", ["reasonable", "reasoned", "reasoning"]);
+  add("reason", "существительное (причина / разум)", "reason", ["reasoning", "reasonable", "reasoned"]);
+
+  // receive
+  add("receive", "существительное (приём / получение)", "reception", ["receiver", "receptive", "receiving"]);
+  add("receive", "человек, который принимает (в спорте / техника)", "receiver", ["reception", "receptive", "receiving"]);
+
+  // recognise
+  add("recognise", "прилагательное (узнаваемый) + opposite", "unrecognisable", ["recognisable", "recognition", "recognised"]);
+
+  // reduce
+  add("reduce", "существительное (сокращение)", "reduction", ["reducible", "reductive", "reduced"]);
+
+  // relate
+  add("relate", "существительное (отношение / связь)", "relation", ["relative", "related", "relationship"]);
+  add("relate", "прилагательное (уместный, связанный) opposite", "irrelevant", ["relevant", "related", "relative"]);
+
+  // relax
+  add("relax", "прилагательное (расслабленный, о человеке)", "relaxed", ["relaxing", "relaxation", "relax"]);
+
+  // rely
+  add("rely", "прилагательное (надёжный) + opposite", "unreliable", ["reliable", "reliant", "reliance"]);
+  add("rely", "существительное (надёжность)", "reliability", ["reliance", "reliable", "reliant"]);
+
+  // relieve
+  add("relieve", "существительное (облегчение)", "relief", ["relieved", "relieving", "relievable"]);
+
+  // religion
+  add("religion", "прилагательное (религиозный)", "religious", ["religion", "religiously", "religionist"]);
+
+  // repeat
+  add("repeat", "существительное (повторение)", "repetition", ["repetitive", "repeatable", "repeated"]);
+  add("repeat", "прилагательное (повторяющийся / монотонный)", "repetitive", ["repetition", "repeated", "repeatable"]);
+
+  // replace
+  add("replace", "прилагательное (заменимый) + opposite", "irreplaceable", ["replaceable", "replaced", "replacement"]);
+
+  // report
+  add("report", "человек, который сообщает новости", "reporter", ["report", "reportage", "reported"]);
+
+  // thirst
+  add("thirst", "прилагательное (испытывающий жажду)", "thirsty", ["thirst", "thirsting", "thirstless"]);
+
+  // think
+  add("think", "прилагательное (вдумчивый) + opposite", "thoughtless", ["thoughtful", "thinking", "thought"]);
+  add("think", "существительное (мысль / размышление)", "thought", ["thinking", "thoughtful", "thinker"]);
+
+  // threaten
+  add("threaten", "существительное (угроза)", "threat", ["threatening", "threatened", "threat"]);
+
+  // tire
+  add("tire", "прилагательное (утомительный)", "tiring", ["tired", "tireless", "tiresome"]);
+  add("tire", "прилагательное (неутомимый) opposite by suffix", "tireless", ["tiring", "tired", "tiresome"]);
+
+  // tolerate
+  add("tolerate", "прилагательное (терпимый) + opposite", "intolerant", ["tolerant", "tolerable", "toleration"]);
+
+  // tradition
+  add("tradition", "прилагательное (традиционный)", "traditional", ["tradition", "traditionally", "traditionalist"]);
+
+  // transform
+  add("transform", "существительное (трансформация)", "transformation", ["transforming", "transformative", "transformer"]);
+
+  // treat
+  add("treat", "существительное (лечение / обращение)", "treatment", ["treaty", "treatable", "untreatable"]);
+
+  // trust
+  add("trust", "прилагательное (заслуживающий доверия)", "trustworthy", ["trustful", "trusting", "distrustful"]);
+  add("trust", "существительное (доверие)", "trust", ["trustee", "trustworthy", "trusting"]);
+
+  // truth
+  add("truth", "прилагательное (правдивый)", "truthful", ["true", "truth", "truthless"]);
+
+  // understand
+  add("understand", "прилагательное (понятный)", "understandable", ["understanding", "understood", "misunderstood"]);
+
+  // unite
+  add("unite", "существительное (единство)", "unity", ["union", "unit", "united"]);
+
+  // use
+  add("use", "прилагательное (бесполезный)", "useless", ["useful", "usable", "used"]);
+  add("use", "человек, который использует", "user", ["usage", "usability", "useful"]);
+
+  // value
+  add("value", "прилагательное (ценный) + opposite", "invaluable", ["valuable", "valued", "valueless"]);
+  add("value", "существительное (ценность)", "value", ["valuation", "valuables", "valuer"]);
+
+  // vary
+  add("vary", "прилагательное (разнообразный)", "various", ["variable", "varied", "variant"]);
+  add("vary", "существительное (разнообразие)", "variety", ["variation", "variance", "variable"]);
+
+  // violate
+  add("violate", "существительное (нарушение)", "violation", ["violator", "violent", "violating"]);
+
+  // visible
+  add("vision", "прилагательное (видимый) + opposite", "invisible", ["visible", "visionary", "visual"]);
+
+  // visit
+  add("visit", "человек, который приходит в гости", "visitor", ["visit", "visiting", "visited"]);
+
+  // warm
+  add("warm", "существительное (теплота)", "warmth", ["warm", "warming", "warmly"]);
+
+  // weaken
+  add("weaken", "существительное (слабость)", "weakness", ["weak", "weakening", "weakling"]);
+
+  // wealth
+  add("wealth", "прилагательное (богатый)", "wealthy", ["wealth", "wealthier", "wealthless"]);
+
+  // weigh
+  add("weigh", "существительное (вес)", "weight", ["weighty", "weightless", "weighing"]);
+
+  // widen
+  add("widen", "существительное (ширина)", "width", ["wide", "widening", "widened"]);
+
+  // will
+  add("will", "прилагательное (готовый сделать) + opposite", "unwilling", ["willing", "wilful", "willpower"]);
+
+  // wise
+  add("wise", "существительное (мудрость)", "wisdom", ["wise", "wiseness", "wiser"]);
+
+  // wonder
+  add("wonder", "прилагательное (чудесный)", "wonderful", ["wonder", "wondering", "wondrous"]);
+
+  // work
+  add("work", "человек, который работает", "worker", ["work", "working", "workable"]);
+
+  // worth
+  add("worth", "прилагательное (достойный, ценный)", "worthy", ["worthless", "worthwhile", "worth"]);
+
+  // youth
+  add("youth", "прилагательное (молодой)", "young", ["youthful", "youth", "youngster"]);
+
+  // ----- randomize options already done inside add -----
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // Game state
+  let currentChallenge = null;
+  let currentOptions = [];
+  let currentCorrect = "";
+  let answered = false;
+  let score = 0;
+  let questionsDone = 0;
+
+  const scoreSpan = document.getElementById("scoreValue");
+  const qNumberSpan = document.getElementById("qNumber");
+  const baseWordSpan = document.getElementById("baseWordDisplay");
+  const targetDescSpan = document.getElementById("targetDesc");
+  const optionsDiv = document.getElementById("optionsContainer");
+  const feedbackDiv = document.getElementById("feedbackMsg");
+  const nextBtn = document.getElementById("nextBtn");
+
+  function updateUIStats() {
+    scoreSpan.innerText = score;
+    qNumberSpan.innerText = questionsDone;
+  }
+
+  function loadNewChallenge() {
+    answered = false;
+    // pick random challenge
+    const randomIndex = Math.floor(Math.random() * challenges.length);
+    currentChallenge = { ...challenges[randomIndex] };
+    currentCorrect = currentChallenge.correct;
+    currentOptions = [...currentChallenge.options];
+
+    baseWordSpan.innerText = currentChallenge.base;
+    targetDescSpan.innerHTML = `🎯 ${currentChallenge.targetDesc}`;
+    renderOptions(currentOptions);
+    feedbackDiv.innerHTML = "🤔 Выберите правильный вариант...";
+    nextBtn.disabled = false;
+    // enable all option buttons
+    document.querySelectorAll(".opt-btn").forEach(btn => {
+      btn.disabled = false;
+      btn.classList.remove("correct-feedback", "wrong-feedback");
+    });
+  }
+
+  function renderOptions(opts) {
+    optionsDiv.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+    opts.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span> ${opt}`;
+      btn.addEventListener("click", () => handleAnswer(opt, btn));
+      optionsDiv.appendChild(btn);
+    });
+  }
+
+  function handleAnswer(selected, btnElement) {
+    if (answered) {
+      feedbackDiv.innerHTML = "⏳ Уже отвечено! Нажми 'Следующее'.";
+      return;
+    }
+    answered = true;
+    const isCorrect = (selected.toLowerCase() === currentCorrect);
+    if (isCorrect) {
+      score++;
+      feedbackDiv.innerHTML = "✅ ВЕРНО! +1 балл. Отличная работа!";
+      feedbackDiv.style.background = "#dff0e3";
+    } else {
+      feedbackDiv.innerHTML = `❌ НЕВЕРНО! Правильный ответ: "${currentCorrect}". Запомни эту форму!`;
+      feedbackDiv.style.background = "#ffe6e3";
+    }
+    // highlight correct and wrong visually
+    const allBtns = document.querySelectorAll(".opt-btn");
+    allBtns.forEach(btn => {
+      btn.disabled = true;
+      const btnText = btn.innerText.slice(2).trim().toLowerCase(); // after letter
+      if (btnText === currentCorrect) {
+        btn.classList.add("correct-feedback");
+      }
+      if (btn === btnElement && !isCorrect) {
+        btn.classList.add("wrong-feedback");
+      }
+    });
+    questionsDone++;
+    updateUIStats();
+    // disable next btn after short delay? keep available but we also wait for user to press next
+    // user can press next anytime now.
+  }
+
+  function nextQuestion() {
+    if (!answered && questionsDone > 0) {
+      // optional: if not answered yet, but we allow skip? better to require answer but we can still load new? I'll allow force next if user wants but reset without penalty? typical game: allow skip, but no score change.
+      // However we will reset current without changing score, but increment questionsDone? Avoid exploit.
+      if (confirm("Вы还没 ответить на текущий вопрос. Перейти без начисления балла?")) {
+        // skip without penalty, but increase questions counter?
+        questionsDone++;
+        updateUIStats();
+        loadNewChallenge();
+        return;
+      } else {
+        return;
+      }
+    }
+    loadNewChallenge();
+    // reset bg feedback
+    feedbackDiv.style.background = "#f8f3e8";
+  }
+
+  nextBtn.addEventListener("click", nextQuestion);
+
+  // initial load
+  loadNewChallenge();
+  updateUIStats();
+</script>
+</body>
+</html>
